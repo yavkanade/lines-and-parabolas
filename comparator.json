@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "TwoGraphs.existsOptimal",
+    "TwoGraphs.ringGap",
+    "TwoGraphs.fieldGap",
+    "TwoGraphs.example101",
+    "TwoGraphs.example6",
+    "TwoGraphs.arbitraryWeights"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

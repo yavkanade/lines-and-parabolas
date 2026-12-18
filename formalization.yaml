@@ -1,0 +1,119 @@
+version: v0.4
+project:
+  name: Pairwise equivalence and exact simulation error for lines and parabolas
+  description: >-
+    On the square over a nontrivial finite commutative ring R with identity, two
+    experiments report a uniformly chosen affine graph or monic quadratic graph
+    through the hidden point. A permutation converts the experiments on every
+    two-point restriction. Write q for the size of R and M for the largest
+    number of solutions of x(x-v)=0 over v in R. In either direction, mixing
+    translated graph permutations gives event error at most 1-M/q. For
+    arbitrary nonnegative normalized decoder weights in a linearly ordered
+    commutative ring, a supporting-event bound gives the matching obstruction.
+    The proof uses unnormalized finite sums. Over fields M is two. The examples
+    give error 99/101 modulo 101 and 1/3 modulo 6.
+  authors: [Irek]
+  responsible_maintainers: [Irek]
+  license: MIT
+sources:
+  - title: The sharp gap between local and global comparison of experiments
+    id: Irek, working paper, 17 December 2026
+    authors: [Irek]
+    type: paper
+    location: Sections 1 and 3, line and monic parabola example over a finite field
+    relationship: adapts
+    note: >-
+      The working paper supplies the field example, pairwise translations,
+      and the intersection argument. The development here proves a formula
+      for commutative rings using an optimized translation spacing. That
+      extension is not attributed to the working paper.
+  - title: Comparison of Statistical Experiments
+    authors: [Erik Torgersen]
+    id: https://doi.org/10.1017/CBO9780511666353.007
+    location: Chapter 6, Deficiencies, pages 222–328
+    type: book
+    relationship: background
+    note: Statistical interpretation of directed deficiency. No theorem from the book is assumed by the Lean proofs.
+related_formalizations:
+  - id: Irek, finite balanced-design converter lemmas, Lean 4.19.0, December 2026
+    relationship: other
+    note: >-
+      Earlier work on a general support bound was consulted for context and
+      elementary list-sum techniques. This development uses direct translations,
+      without importing the general support theorem.
+classification:
+  arxiv: [math.ST, math.PR]
+  msc2020: ["62B15", "13M10"]
+status:
+  scope: >-
+    Two families of incidence experiments with one observation per trial,
+    one shared converter per direction, and exact pairwise restriction.
+    Six intentional statement placeholders occur only in Challenge.lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: TwoGraphs.existsOptimal
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+      literature_dependencies: []
+    - declaration: TwoGraphs.ringGap
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+      literature_dependencies: []
+    - declaration: TwoGraphs.fieldGap
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+      literature_dependencies: []
+    - declaration: TwoGraphs.example101
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+      literature_dependencies: []
+    - declaration: TwoGraphs.example6
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+      literature_dependencies: []
+    - declaration: TwoGraphs.arbitraryWeights
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+      literature_dependencies: []
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: >-
+        Lean 4.37.0-rc2 with Std, Lake Comparator and exact Python arithmetic.
+        AI assistance covered the formulation, the extension to rings,
+        construction and revision of proofs, tests and exposition.
+  notes: >-
+    AI was heavily used in the development of this formalization. Irek supplied
+    the research direction and underlying work. The working paper also used
+    substantial AI assistance.
+fidelity:
+  divergences: >-
+    The formalization concerns the one-report graph construction. It does
+    not address the working paper's general support theorem, polynomial
+    mixtures, or repeated observations. It adds the commutative-ring case.
+    Integer-scaled event bounds prove achievability and the rational lower
+    bound. A separate theorem proves the obstruction for arbitrary nonnegative
+    normalized coefficients satisfying the ordered-ring axioms. Division by
+    the common row size and the interpretation as total variation are explained
+    in the README. A concrete real-number library is not imported.
+review:
+  status: unchecked
+  notes: >-
+    The formal proofs have been checked locally. A separate Python calculation
+    exercises finite examples. No independent human review or novelty assessment
+    is claimed.

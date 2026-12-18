@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Every pair agrees · Irek</title>
+<meta name="description" content="Two experiments agree on every pair of hidden points. Explore why one translation rule for the whole grid can still miss 99 out of 101 points.">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f8f7f2,#151b1e);--ink:light-dark(#182a31,#f3f3e8);--faint:light-dark(#526369,#b6c7c9);--rule:light-dark(#cdd4cf,#425154);--plot:light-dark(#fffefa,#1c262a);--line:light-dark(#116b83,#79cce0);--curve:light-dark(#ac5029,#ffa66d);--both:light-dark(#226448,#9bdfb0);--wash:light-dark(#dfebe3,#234236);--ghost:light-dark(#e8ece7,#2b373b);--serif:Georgia,"Times New Roman",serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+a{color:inherit;text-underline-offset:3px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:auto;padding:26px 38px 22px}
+header,footer,.line,.control,.modes,.legend,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--ink);padding:0 0 14px}
+.small,.mark{font:600 11px/1.3 var(--mono);letter-spacing:.105em;text-transform:uppercase}
+.small,footer{color:var(--faint)}
+.mark{display:flex;align-items:center;gap:12px}
+.mark svg{width:28px;height:22px}
+.lead{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px 32px;margin:22px 0}
+h1,h2,p{margin:0}
+h1{font:normal clamp(39px,4.6vw,65px)/1.06 var(--serif);letter-spacing:-.05em}
+h1 em{color:var(--both);font-weight:normal}
+.intro{max-width:760px;color:var(--faint);margin:10px 0 0;font-size:16px}
+.modes{gap:4px;border-bottom:1px solid var(--rule);flex-wrap:nowrap}
+button,input{font:inherit;color:inherit;cursor:pointer}
+button{background:transparent;border:0;min-height:40px;font-weight:550}
+button:hover{background:var(--ghost)}
+.modes button{font:600 15px var(--mono);white-space:nowrap;padding:0 11px;border-bottom:3px solid transparent}
+.modes button[aria-pressed="true"]{border-color:var(--both);background:var(--wash);color:var(--both)}
+.choose .small{display:block;margin-bottom:8px}
+.numbers{display:grid;grid-template-columns:1fr 1fr 1fr;border-block:1px solid var(--rule);padding:15px 0;gap:16px}
+.numbers>div+div{border-left:1px solid var(--rule);padding-left:26px}
+.big{font:normal clamp(28px,3.1vw,44px)/1.17 var(--serif);letter-spacing:-.04em;display:block}
+.numbers .label{font-size:13px;color:var(--faint)}
+.focus .big{color:var(--both)}
+.experiment{display:grid;grid-template-columns:minmax(0,1.51fr) minmax(305px,1fr);gap:34px;padding:22px 0}
+.plot{background:var(--plot);border:1px solid var(--rule);border-radius:5px;padding:15px 15px 9px;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.legend{justify-content:flex-start;gap:8px 20px;padding-left:8px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.key{display:inline-block;width:9px;height:9px;background:var(--line);border-radius:100%}
+.key.curve{border-radius:1px;background:var(--curve);transform:rotate(45deg)}
+.key.both{background:var(--wash);border:2px solid var(--both);width:13px;height:13px}
+#plot{display:block;width:100%;height:clamp(300px,37vh,430px);margin:6px 0 1px}
+.axis{font:12px var(--mono);fill:var(--faint)}
+.caption{padding:10px 8px;border-top:1px solid var(--rule);font-size:13px;color:var(--faint)}
+#shared{color:var(--both);font-weight:650}
+.panel{display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+h2{font:normal 28px/1.08 var(--serif);letter-spacing:-.023em}
+.panel p,details p{color:var(--faint);font-size:14px}
+.panel strong,details strong{color:var(--ink);font-weight:600}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:2px}
+.control{gap:2px 10px;font-size:13px}
+output{font:600 16px var(--mono)}
+input[type=range]{margin:4px 0 0;width:100%;min-width:0;height:24px;accent-color:var(--both)}
+.result{padding:14px 0 0;border-top:1px solid var(--rule)}
+.result .line{align-items:baseline;flex-wrap:nowrap}
+#error{font:normal 32px/1.1 var(--serif);letter-spacing:-.035em}
+#meter{height:9px;background:var(--ghost);border-radius:2px;margin:11px 0;overflow:hidden}
+#bar{height:100%;background:var(--curve)}
+#best{padding:6px 12px;background:var(--ink);color:var(--paper);border-radius:4px;font-size:13px}
+#best:disabled{cursor:auto;background:var(--wash);color:var(--both)}
+.note{font:italic 17px/1.35 var(--serif);color:var(--ink)}
+.formula{font:14px/1.4 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+details{border-block:1px solid var(--rule);padding:12px 0}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+.proof{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:15px 0 9px}
+.proof b{display:block;color:var(--ink);margin:0 0 5px;font-weight:600}
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:5px}
+.comparison span{border-top:1px solid var(--rule);padding:5px 0;display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.comparison b{font:normal 24px var(--serif);color:var(--both)}
+footer{font-size:12px;padding:15px 0 0}
+@media(max-width:840px){main{padding:20px 22px}.experiment{gap:20px;grid-template-columns:1fr 1fr}.lead{grid-template-columns:1fr}.choose{display:flex;align-items:center;gap:20px}.choose .small{margin:0}.numbers>div+div{padding-left:16px}.numbers .label{display:block;line-height:1.35}.legend{padding:0;font-size:12px;gap:7px 14px}.plot{padding:10px}.proof{grid-template-columns:1fr;gap:12px}}
+@media(max-width:700px){.experiment{display:flex;flex-direction:column;gap:18px;padding:18px 0}.panel{gap:12px}.numbers{gap:10px;padding:12px 0}.numbers>div+div{padding-left:10px}.numbers .label{font-size:12px}.big{font-size:clamp(20px,5.9vw,34px)}.intro{font-size:14px}.lead{margin:17px 0}.small,.mark{font-size:10px}.legend{justify-content:space-between}.caption{font-size:12px}.line{gap:6px}#plot{height:clamp(235px,63vw,330px)}button{min-height:44px}input[type=range]{height:32px}}
+@media(max-width:450px){main{padding:16px 14px}.numbers{grid-template-columns:1.32fr .85fr .9fr;gap:6px}.numbers>div+div{padding-left:8px}.numbers .label{font-size:11px;margin-top:4px}.legend{font-size:11px;gap:5px}.legend span{gap:4px}.mark{gap:6px}.choose{align-items:stretch;flex-direction:column;gap:5px}.modes{width:100%;gap:1px}.modes button{padding:0 6px;font-size:14px;flex:auto}.control{font-size:12px}.result .line{flex-wrap:wrap}.controls{gap:10px}.caption{padding:9px 1px}.formula{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="mark"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M1,20 L27,2" fill="none" stroke="var(--line)" stroke-width="2.4"/><path d="M1,1 Q14,38 27,1" stroke="var(--curve)" fill="none" stroke-width="2.4"/></svg>Statistical experiments</span><span class="small">Irek &nbsp; / &nbsp; <a href="https://github.com/yavkanade/lines-and-parabolas">Proof &amp; code</a></span></header>
+<div class="lead">
+<div><h1>Every pair <em>agrees.</em></h1><p class="intro">One instrument reports a line through a hidden point. The other reports a parabola. If you know the two candidate points, you can translate perfectly. How well can one rule work for the entire grid?</p></div>
+<div class="choose"><span class="small" id="pick">Arithmetic</span><div class="modes" role="group" aria-labelledby="pick"><button type="button" data-mod="101" aria-pressed="true">mod 101</button><button type="button" data-mod="6" aria-pressed="false">mod 6</button><button type="button" data-mod="F8" aria-label="Field of eight elements" aria-pressed="false">F₈</button><button type="button" data-mod="8" aria-pressed="false">mod 8</button></div></div>
+</div>
+<section class="numbers" aria-label="Exact optimal values" aria-live="polite">
+<div><span class="big" id="pairs">52,025,100</span><span class="label">Pairs with exact conversion</span></div>
+<div><span class="big" id="points">10,201</span><span class="label">Possible hidden points</span></div>
+<div class="focus"><span class="big" id="optimum">99/101</span><span class="label">Best global error</span></div>
+</section>
+<section class="experiment">
+<div class="plot">
+<div class="legend"><span><i class="key"></i>Line</span><span><i class="key curve"></i>Parabola</span><span><i class="key both"></i>Shared point</span></div>
+<svg id="plot" role="img" aria-label="Incidence graph"></svg>
+<div class="caption"><span id="shared"></span> &nbsp; <span id="columns"></span></div>
+</div>
+<div class="panel">
+<span class="small">Try a translation</span>
+<h2 id="prompt">How many points survive?</h2>
+<p>Fix the reported line <strong>y = x</strong>. Mark two columns, then add a quadratic that vanishes at both. The rings show where the two reports agree.</p>
+<div class="formula" id="eq"></div>
+<div class="controls">
+<label class="control" for="start">First column <output id="uout" for="start"></output><input type="range" id="start" min="0" max="100" step="1" value="20"></label>
+<label class="control" for="spacing">Spacing <output id="vout" for="spacing"></output><input type="range" id="spacing" min="0" max="100" step="1" value="53"></label>
+</div>
+<div class="result">
+<div class="line"><span class="small">Error at this spacing</span><span id="error" aria-live="polite"></span></div>
+<div id="meter"><div id="bar"></div></div>
+<p>The global rule draws the first column uniformly and keeps the spacing fixed. The fraction of missed points is its worst-state total variation error.</p>
+</div>
+<div class="line"><button id="best" type="button">Use best spacing</button><span class="small" id="gap"></span></div>
+<div class="note" id="note"></div>
+<div id="contrast" hidden><span class="small">Same 64 points · Best error</span><div class="comparison"><span>Field F₈ <b id="fieldErr"></b></span><span>Modulo 8 <b id="ringErr"></b></span></div></div>
+</div>
+</section>
+<details>
+<summary>Why the best error is exact</summary>
+<div class="proof">
+<p><b>1 &nbsp; Two known points</b>For columns u and w, add (x − u)(x − w) to any line. Both candidate values are preserved. Subtract the term to reverse the map. Even when both points share a column, this is a bijection on reports.</p>
+<p><b>2 &nbsp; A limit on every rule</b>After a line is reported, each point on it is equally likely under a uniform prior. The difference between a parabola and a line is monic quadratic. Moving any root to zero gives z(z − v). Its maximum root count M bounds the number of points any proposed opposite graph can cover.</p>
+<p><b>3 &nbsp; A rule that reaches it</b>Use a spacing with M roots. Of the q possible first columns, exactly M produce the right report distribution at the hidden point. The rest miss it. This gives error 1 − M/q in either direction. The same intersection limit rules out a smaller worst-case error.</p>
+</div>
+</details>
+<footer><span>One observation · Uniform reports through each point · All values computed locally</span><span>AI was heavily used in the development of this demonstration.</span></footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id),plot=byId('plot'),u=byId('start'),v=byId('spacing'),buttons=[...document.querySelectorAll('[data-mod]')];
+let n=101,best=0,cap=0,field=false;
+const mod=x=>((x%n)+n)%n;
+const add=(a,b)=>field?a^b:mod(a+b);
+const sub=(a,b)=>field?a^b:mod(a-b);
+function mul(a,b){
+ if(!field)return mod(a*b);
+ let r=0;
+ for(let k=0;k<3;k++){
+  if(b&1)r^=a;
+  b>>=1;
+  a<<=1;
+  if(a&8)a^=0b1011;
+ }
+ return r;
+}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const frac=(a,b)=>{const g=gcd(a,b);return b/g===1?String(a/g):a/g+'/'+b/g};
+const text=(id,t)=>byId(id).textContent=t;
+const roots=d=>Array.from({length:n},(_,x)=>x).filter(x=>mul(x,sub(x,d))===0);
+function select(q){
+ field=q==='F8';
+ n=field?8:Number(q);
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mod===String(q))));
+ u.max=v.max=n-1;
+ u.value=n===101?20:0;
+ v.value=n===101?53:n===8?2:1;
+ byId('contrast').hidden=n!==8;
+ const sizes=Array.from({length:n},(_,d)=>roots(d).length);
+ cap=Math.max(...sizes);
+ best=sizes.indexOf(cap);
+ text('points',(n*n).toLocaleString('en-US'));
+ text('pairs',(n*n*(n*n-1)/2).toLocaleString('en-US'));
+ text('optimum',frac(n-cap,n));
+ draw();
+}
+function draw(){
+ const a=Number(u.value),step=Number(v.value),b=add(a,step),xx=Array.from({length:n},(_,x)=>x);
+ const y=xx.map(x=>add(x,mul(sub(x,a),sub(x,b)))),hits=xx.filter(x=>x===y[x]),count=hits.length;
+ const W=Math.max(220,plot.clientWidth),H=Math.max(160,plot.clientHeight),left=38,right=W-14,top=17,bottom=H-32;
+ const X=x=>left+x*(right-left)/(n-1),Y=x=>bottom-x*(bottom-top)/(n-1);
+ const r=n>10?Math.max(2,Math.min(3.1,W/200)):Math.min(7,W/44),big=n>10?Math.max(5,r*2.6):r+3;
+ const ticks=n<10?xx:(W<360?[0,50,100]:[0,20,40,60,80,100]);
+ let svg='';
+ const line=(x1,y1,x2,y2,color,w,dash='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+ for(const t of ticks){
+  svg+=line(left,Y(t),right,Y(t),'var(--ghost)',1)+line(X(t),top,X(t),bottom,'var(--ghost)',1);
+  svg+='<text class="axis" text-anchor="end" x="'+(left-15)+'" y="'+(Y(t)+4)+'">'+t+'</text><text class="axis" text-anchor="middle" x="'+X(t)+'" y="'+(bottom+23)+'">'+t+'</text>';
+ }
+ for(const x of new Set([a,b]))svg+=line(X(x),top,X(x),bottom,'var(--faint)',1.1,'3 5');
+ for(const x of xx){
+  const A=X(x),B=Y(x),C=Y(y[x]);
+  if(B===C)continue;
+  svg+='<circle cx="'+A+'" cy="'+B+'" r="'+r+'" fill="var(--line)"><title>Line ('+x+', '+x+')</title></circle>';
+  svg+='<rect x="'+(A-r*.9)+'" y="'+(C-r*.9)+'" width="'+r*1.8+'" height="'+r*1.8+'" transform="rotate(45 '+A+' '+C+')" fill="var(--curve)"><title>Parabola ('+x+', '+y[x]+')</title></rect>';
+ }
+ for(const x of hits){
+  const A=X(x),B=Y(x);
+  svg+='<g><title>Shared ('+x+', '+x+')</title><circle cx="'+A+'" cy="'+B+'" r="'+big+'" fill="var(--wash)" stroke="var(--both)" stroke-width="2"/><circle cx="'+A+'" cy="'+B+'" r="'+(big*.36)+'" fill="var(--both)"/></g>';
+ }
+ plot.setAttribute('viewBox','0 0 '+W+' '+H);
+ plot.setAttribute('aria-label',(field?'In the field of eight elements':'Modulo '+n)+', the line and parabola share '+count+' points at columns '+hits.join(', '));
+ plot.innerHTML=svg;
+ text('uout',a);text('vout',step);
+ text('eq','y = x + (x − '+a+')(x − '+b+')'+(field?'  in F₈':'  mod '+n));
+ text('shared',count+' of '+n+' points shared');
+ text('columns',(count===1?'Column ':'Columns ')+hits.join(', '));
+ text('error',frac(n-count,n)+' · '+((n-count)*100/n).toLocaleString('en-US',{maximumFractionDigits:2})+'%');
+ byId('bar').style.width=100*(n-count)/n+'%';
+ byId('best').disabled=count===cap;
+ text('best',count===cap?'Best spacing reached':'Use best spacing');
+ text('gap',count===cap?'':'+'+frac(cap-count,n)+' above optimum');
+ let note;
+ if(field)note=(step===0?'A repeated root gives just one shared point. ':'Two distinct roots are the most a quadratic can have here. ')+'Labels encode binary coefficients in F₂[t]/(t³ + t + 1).';
+ else if(n===8)note=count===4?'Spacing 2 or 6 preserves half the line. Switch to F₈ to see what changes.':'Try spacing 2. It doubles the overlap from two points to four.';
+ else if(n===6)note=count===4?'Four points agree although we chose only two columns.':'Try spacing 1. The two graphs will share four points.';
+ else note=step===0?'A repeated root leaves just one shared point.':'Any two distinct columns work equally well here. Try modulo 6.';
+ text('note',note);
+}
+buttons.forEach(b=>b.addEventListener('click',()=>select(b.dataset.mod)));
+for(const control of [u,v])control.addEventListener('input',draw);
+byId('best').addEventListener('click',()=>{v.value=best;draw()});
+for(const isField of [false,true]){
+ n=8;field=isField;
+ const maxHits=Math.max(...Array.from({length:n},(_,d)=>roots(d).length));
+ text(isField?'fieldErr':'ringErr',frac(n-maxHits,n));
+}
+select(101);
+new ResizeObserver(draw).observe(plot);
+</script>
+</body>
+</html>
