@@ -98,6 +98,10 @@ The six deliberate `sorry` placeholders in the Challenge are statement targets. 
 
 For offline use, save [the standalone HTML file](https://raw.githubusercontent.com/yavkanade/lines-and-parabolas/main/docs/index.html) and open it in a browser. All calculations run locally.
 
+## Try the comparison on other instruments
+
+The [finite experiment solver](https://github.com/yavkanade/experiment-witnesses#lines-and-parabolas) takes two probability tables and computes a converter and a decision problem that bounds its error. It includes a small numerical version of the field example above.
+
 ## Sources and scope
 
 The field example and comparison question come from Irek, *The sharp gap between local and global comparison of experiments*, working paper, 17 December 2026, Sections 1 and 3. The optimized spacing argument extends that example to nontrivial finite commutative rings. The formalization does not cover general support bounds, higher-degree mixtures or repeated reports. Erik Torgersen's [chapter on deficiencies](https://doi.org/10.1017/CBO9780511666353.007) gives background on statistical comparison.
